@@ -1,0 +1,12 @@
+{
+  "mcpServers": {
+    "soc-logs": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "@modelcontextprotocol/server-filesystem",
+        "C:\\SOC-Guardian\\Logs"
+      ]
+    }
+  }
+}

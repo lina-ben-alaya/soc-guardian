@@ -1,0 +1,40 @@
+digraph G {
+  graph [rankdir=LR, fontname="DejaVu Sans", bgcolor="white", pad=0.4, nodesep=0.35, ranksep=0.9, label=<<B>Architecture technique de l'agent SOC-Guardian</B><BR/><FONT POINT-SIZE="11">Lina Ben Alaya — RSI31 — ISET Nabeul</FONT>>, labelloc=t, fontsize=20];
+  node [fontname="DejaVu Sans", fontsize=11, shape=box, style="rounded,filled", penwidth=1.3];
+  edge [fontname="DejaVu Sans", fontsize=10, color="#555555", penwidth=1.3];
+
+  user [label=<<B>👤 Utilisateur</B><BR/>Analyste SOC<BR/>(prompts / missions)>, fillcolor="#E8EEF7", color="#3B5B92"];
+
+  subgraph cluster_agent {
+    label=<<B>☁ SOC-Guardian — Projet Claude (cloud)</B>>; style="rounded,filled"; fillcolor="#F4F7FB"; color="#3B5B92"; fontsize=13;
+    llm [label=<<B>🧠 Modèle LLM</B><BR/>Claude (raisonnement)>, fillcolor="#3B5B92", fontcolor="white", color="#3B5B92"];
+    instr [label=<<B>① Instructions</B><BR/>System prompt : rôle SOC N1,<BR/>règles, format de rapport>, fillcolor="#FFFFFF", color="#3B5B92"];
+    skill [label=<<B>② Skill</B><BR/>soc-log-analysis<BR/>(regex, seuils, MITRE)>, fillcolor="#FFFFFF", color="#3B5B92"];
+    know  [label=<<B>⑦ Knowledge (RAG)</B><BR/>Politique_Securite_<BR/>NetSecure.pdf>, fillcolor="#FFFFFF", color="#3B5B92"];
+    mem   [label=<<B>⑧ Mémoire</B><BR/>Court terme : contexte<BR/>Long terme : préférences>, fillcolor="#FFFFFF", color="#3B5B92"];
+    tool  [label=<<B>③ Outil</B><BR/>Exécution de code Python<BR/>(comptage des échecs)>, fillcolor="#FFF7E6", color="#C98A1B"];
+    plug  [label=<<B>⑤ Plugins</B><BR/>Recherche web,<BR/>deep-research>, fillcolor="#FFF7E6", color="#C98A1B"];
+    {rank=same; instr; skill; know; mem}
+    instr -> llm; skill -> llm; know -> llm; mem -> llm;
+    llm -> tool [dir=both]; llm -> plug [dir=both];
+  }
+
+  subgraph cluster_ext {
+    label=<<B>Services externes</B>>; style="rounded,dashed"; color="#888888"; fontsize=12;
+    gmail [label=<<B>📧 Gmail</B><BR/>brouillon d'alerte<BR/>→ équipe réseau>, fillcolor="#FDECEC", color="#C0392B"];
+    web   [label=<<B>🌐 Web</B><BR/>Réputation d'IP>, fillcolor="#FDECEC", color="#C0392B"];
+  }
+
+  subgraph cluster_local {
+    label=<<B>💻 Poste local Windows (Claude Desktop)</B>>; style="rounded,filled"; fillcolor="#EEF8F0"; color="#2E7D4F"; fontsize=12;
+    mcp  [label=<<B>⑥ Serveur MCP « soc-logs »</B><BR/>@modelcontextprotocol/<BR/>server-filesystem>, fillcolor="#FFFFFF", color="#2E7D4F"];
+    logs [label=<<B>📁 C:\\SOC-Guardian\\Logs</B><BR/>auth.log (107 lignes)>, fillcolor="#FFFFFF", color="#2E7D4F", shape=folder];
+    mcp -> logs [label="lecture seule\n(dossier unique)"];
+  }
+
+  user -> llm [label="prompt", penwidth=1.8];
+  llm -> user [label="rapport d'incident", style=dashed];
+  llm -> gmail [label=<<B>④ Connecteur</B><BR/>⑨ OAuth2>, color="#C0392B", fontcolor="#C0392B", penwidth=1.8];
+  plug -> web [color="#C98A1B"];
+  llm -> mcp [label=<<B>MCP (stdio)</B><BR/>autorisation utilisateur<BR/>à chaque appel>, color="#2E7D4F", fontcolor="#2E7D4F", penwidth=1.8];
+}
